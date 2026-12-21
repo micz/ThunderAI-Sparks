@@ -37,5 +37,14 @@
     },
     "backToOptionsText": {
         "message": "Alternativ"
+    },
+    "calendar_categories_warning_title": {
+        "message": "ThunderAI Sparks – händelsekategorier"
+    },
+    "calendar_categories_limited": {
+        "message": "Den här kalendern begränsar händelsekategorier. Vissa föreslagna kategorier kunde inte inkluderas. Granska händelsen innan du sparar."
+    },
+    "calendar_categories_unavailable": {
+        "message": "Händelsekategorier kunde inte användas. Granska händelsen innan du sparar."
     }
 }
