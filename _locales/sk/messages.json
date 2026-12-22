@@ -1,1 +1,50 @@
-{}
+{
+    "extensionDescription": {
+        "message": "ThunderAI Sparks je doplnok pre Thunderbird, ktorý pridáva rozšírené funkcie do ThunderAI."
+    },
+    "prefs_OptionText_do_debug": {
+        "message": "Zapnúť režim ladenia"
+    },
+    "prefs_OptionText_do_debug_info": {
+        "message": "Aktivovať systém ladenia"
+    },
+    "prefsInfoTitle": {
+        "message": "Dôležité informácie"
+    },
+    "prefsInfoDesc_1": {
+        "message": "ThunderAI Sparks je experimentálny doplnok pre Thunderbird, ktorý pridáva rozšírené funkcie do ThunderAI. Na používanie tohto doplnku musíte nainštalovať ThunderAI."
+    },
+    "prefsInfoDesc_2": {
+        "message": "Získajte ThunderAI zo stránky doplnkov Thunderbirdu!"
+    },
+    "prefsInfoDesc_3": {
+        "message": " "
+    },
+    "TranslateText": {
+        "message": "Chcete pomôcť s prekladom ThunderAI a ThunderAI Sparks?"
+    },
+    "TranslateLink": {
+        "message": "Zistite, ako na to!"
+    },
+    "prefsDonation_1": {
+        "message": "Páči sa vám tento doplnok?"
+    },
+    "prefsDonation_2": {
+        "message": "Zvážte finančný príspevok!"
+    },
+    "prefs_OptionText_release_notes": {
+        "message": "Poznámky k vydaniu"
+    },
+    "backToOptionsText": {
+        "message": "Nastavenia"
+    },
+    "calendar_categories_warning_title": {
+        "message": "ThunderAI Sparks — kategórie udalostí"
+    },
+    "calendar_categories_limited": {
+        "message": "Tento kalendár obmedzuje počet kategórií udalostí. Niektoré navrhnuté kategórie nebolo možné zahrnúť. Pred uložením skontrolujte udalosť."
+    },
+    "calendar_categories_unavailable": {
+        "message": "Kategórie udalosti sa nepodarilo priradiť. Pred uložením skontrolujte udalosť."
+    }
+}
