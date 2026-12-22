@@ -55,6 +55,15 @@ test('simulated native valid preference wins without reading the selected calend
     assert.equal(h.calls.warnings.length, 0);
 });
 
+test('simulated native category limit is the preferred calendar\'s, not the selected one\'s', async () => {
+    const preferred = calendar('preferred',{'capabilities.categories.maxCount':1});
+    const h = loadCalendarAPI({calendars:[calendar(),preferred],categories:['One','Two']});
+    await h.api.openCalendarDialog({...EVENT,categories:['One','Two']},'preferred');
+    assert.equal(h.event().calendar, preferred);
+    assert.deepEqual(h.event().categoryCalls, [['One']]);
+    assert.equal(h.calls.warnings.length, 1);
+});
+
 test('simulated native no preference keeps the selected calendar path', async () => {
     const h = loadCalendarAPI();
     await h.api.openCalendarDialog(EVENT);
@@ -66,7 +75,7 @@ test('simulated native no preference keeps the selected calendar path', async ()
 
 // Thunderbird's openEventDialog() retargets a new event on the first eligible calendar of the
 // calendar list: without a preference Sparks picks that calendar itself, silently, so what it
-// prepares (category and attachment limits) is for the calendar that receives the event.
+// prepares (the category limit) is for the calendar that receives the event.
 test('simulated native no preference sends an ineligible selected calendar\'s event to the first eligible one, silently', async () => {
     for (const props of [{disabled:true},{readOnly:true},{aclDenied:true},{'capabilities.events.supported':false}]) {
         const selected = calendar('selected',props), other = calendar('other');

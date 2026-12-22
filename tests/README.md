@@ -81,14 +81,15 @@ DOM:
 
 ## What is not covered
 
-- The experimental API itself (`api/CalendarTools/implementation.js`): it runs in a privileged
-  Thunderbird context and builds real `CalEvent`/`CalTodo` objects, so it is tested by hand in
-  Thunderbird.
+- The experimental API itself (`api/CalendarTools/implementation.js`) in Thunderbird: it runs in a
+  privileged context and builds real `CalEvent`/`CalTodo` objects, so it is tested by hand.
+  `08-calendar-categories.test.mjs` runs its category code in a VM with Thunderbird doubles
+  (`helpers/calendar-api.mjs`): no real window, provider, save or synchronization.
 - Real layout and CSS — jsdom has no layout engine.
 - How the UI looks, and the end-to-end round trip with the ThunderAI add-on.
 
 ## Preferred-calendar checks
 
-`08-preferred-calendar.test.mjs` executes the real privileged implementation with
+`09-preferred-calendar.test.mjs` executes the real privileged implementation with
 Thunderbird doubles, and the real background with the message contract. The selector
 itself is tested in ThunderAI. These do not validate real providers or native windows.

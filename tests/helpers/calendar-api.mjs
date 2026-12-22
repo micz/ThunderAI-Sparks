@@ -13,22 +13,21 @@ export function calendar(id = 'selected', properties = {}) {
 }
 
 export function loadCalendarAPI(options = {}) {
-    const calls = { events: [], dialogs: [], warnings: [], logs: [], uris: [], selected: 0, manager: 0, writable: [], acl: [] };
+    const calls = { events: [], dialogs: [], warnings: [], logs: [], selected: 0, manager: 0, writable: [], acl: [] };
     const selected = options.selected === undefined ? calendar() : options.selected;
     class Item {
-        constructor() { this.properties = {}; this.attendees = []; this.attachments = []; this.categoryCalls = []; this.alarms = []; calls.events.push(this); }
+        constructor() { this.properties = {}; this.attendees = []; this.categoryCalls = []; this.alarms = []; calls.events.push(this); }
         setProperty(key, value) { this.properties[key] = value; }
-        setCategories(value) { this.categoryCalls.push(Array.from(value)); }
-        addAttachment(value) { this.attachments.push(value); }
+        setCategories(value) {
+            if (options.categoryFailure) throw new Error('Synthetic failure');
+            this.categoryCalls.push(Array.from(value));
+        }
         addAttendee(value) { this.attendees.push(value); }
         clearAlarms() { this.alarms = []; }
         addAlarm(value) { this.alarms.push(value); }
     }
-    class Attachment {
-        set rawData(_) { throw new Error('No binary data'); }
-    }
     const classes = {
-        CalEvent: Item, CalTodo: Item, CalAttachment: Attachment,
+        CalEvent: Item, CalTodo: Item,
         CalAttendee: class { constructor(...args) { this.args = args; } },
         CalAlarm: class {},
     };
@@ -55,11 +54,9 @@ export function loadCalendarAPI(options = {}) {
     };
     const en = JSON.parse(readFileSync(new URL('_locales/en/messages.json', root), 'utf8'));
     const sandbox = {
-        Cu: { importGlobalProperties(names) { for (const name of names) { if (name !== "URL") throw new Error("Unmodelled global: " + name); sandbox[name] = URL; } } },
         console: { log(...args) { calls.logs.push(args); }, warn(...args) { calls.logs.push(args); }, error(...args) { calls.logs.push(args); } },
         Services: {
             wm: { getMostRecentWindow() { return options.noWindow ? null : window; } },
-            io: { newURI(value) { calls.uris.push(value); if (options.uriFailure) throw new Error('URI failure'); return { spec: value }; } },
             prompt: { alert(_window, title, message) { calls.warnings.push({ title, message }); } },
         },
         Ci: { calIAlarm: { ALARM_RELATED_START: 0, ALARM_RELATED_END: 1 } },

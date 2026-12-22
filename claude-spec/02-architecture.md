@@ -47,10 +47,10 @@ hardcoded.
 
 ### `api/CalendarTools/` — the experimental API
 
-The reason the add-on exists. `schema.json` declares the API surface; the two
-creation functions are `async` and take an object parameter. `openCalendarDialog`
-also accepts an optional internal calendar ID; `listWritableCalendars()` reads
-available event calendars. `implementation.js`
+The reason the add-on exists. `schema.json` declares the API surface: the two creation functions,
+`async` and taking an object parameter, and the `getCalendarCategories()` and
+`listWritableCalendars()` read methods. `openCalendarDialog` also accepts an optional internal
+calendar ID. `implementation.js`
 runs in a **privileged** context and is wrapped in the experiments-framework
 idiom:
 
@@ -135,11 +135,34 @@ The task flow is identical with `openTaskDialog` / `task_data` /
 
 ## Options / storage
 
-- Prefs stored in `browser.storage.sync`: `do_debug`.
+- Prefs stored in `browser.storage.sync`. Only one pref today: `do_debug`.
 - `mztas-options.js` (vendored options-manager) wires `.option-input` elements
   to `storage.sync` on `change`, and restores them on load.
 - The options page and release-notes page are localized via the `__MSG_*__`
   helper in `mztas-i18n.js`.
+
+## Automatic translation
+
+Locales are normally maintained on Weblate. Only when the maintainer asks for it, the
+`translate-locales` Claude Code skill (`.claude/skills/translate-locales/SKILL.md`, ported from
+ThunderAI, same design as ThunderAI's `claude-spec/06-localization.md`) has Claude translate, for
+the locales listed in `LANG_AUTO.md` (one per line, `#` lines ignored), the `en` strings those
+locales lack or translate from an older English text. Reconciling it with Weblate is the
+maintainer's job.
+
+- `scripts/i18n.mjs` (Node built-ins only) does every file operation: `init` (records
+  `baseline.json`, taking every existing translation as up to date), `status`, `extract` (work
+  files in the git-ignored `.claude/i18n-work/`), `apply` (validates `$name$`, `$1`, HTML tags and
+  non-empty text, then merges member by member, changing no other byte; `--prune` drops keys `en`
+  no longer has).
+- **Baseline** `baseline.json` (committed): per locale folder and key, the truncated sha256 of the
+  English message (and placeholders) the translation matches. A key is *missing* (absent/empty),
+  *modified* (English hash differs from the baseline) or *obsolete* (not in `en`).
+- **Sparks difference**: an English message that is only whitespace (`prefsInfoDesc_3` is `" "`)
+  counts as translated whenever the locale has a string for it, and its translation must be the
+  same whitespace.
+- `.claude/` and every `*.md` are excluded from the XPI by the packaging script
+  (`create_xpi_from_folder.bat`, outside this repository).
 
 ## Error handling
 
@@ -149,19 +172,28 @@ The task flow is identical with `openTaskDialog` / `task_data` /
 - Verbose diagnostic logs go through `tasLogger` and only print when `do_debug`
   is enabled.
 
+## Event categories
+
+The background answers `getCapabilities` and creation requests from the ThunderAI sender ID only,
+with an object message and a string action. `getCapabilities` advertises the event fields and the
+current native category names. A `categories` field that is not an array is dropped before the
+experimental API, and only non-empty strings are kept. `applyCategories()` reads the catalogue
+again when the event is built, keeps the exact existing names, each once, and applies the category
+limit of the calendar that receives the event; a limit or a failure shows a native
+warning and the event is still created. Sparks never creates or renames a category, the native
+review dialog is still required, and no item is saved by Sparks. Diagnostics of this step give
+counts, not names.
+
 ## Preferred event calendar
 
 ThunderAI owns this setting and sends `preferred_calendar_id` next to
 `calendar_event_data`. The background passes it as a separate API argument, never
-from the AI JSON. `listWritableCalendars` answers ThunderAI's settings page. Native event support, writability and
-creation ACL are rechecked. An unusable preference falls back to the selected
+from the AI JSON. `listWritableCalendars` answers ThunderAI's settings page, which holds the
+selector. Native event support, writability and creation ACL are rechecked. An unusable preference falls back to the selected
 calendar when eligible, else the first eligible calendar in the calendar list's order
 (`sortCalendarArray()` of the 3-pane window, as `openEventDialog()` picks it); a native warning
 is shown and the saved ID is kept. No eligible calendar means an error and no
 dialog. With no preference the selected calendar is used; when it is ineligible, Sparks
-picks the same calendar the dialog would retarget to, silently, so the category and
-attachment limits are those of the calendar that receives the event.
-
-The selector is restored separately from the vendored `.option-input` manager,
-which dispatches synthetic changes. Restoring never writes the preference. Calendars are listed by
-name, with their provider and ID only for homonyms. Tasks are unaffected.
+picks the same calendar the dialog would retarget to, silently, so the category limit is that of the
+calendar that receives the event.
+Tasks are unaffected.

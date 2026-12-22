@@ -58,6 +58,30 @@
     }
   }
 
+  // Sets the categories of a new event: only names that exist in Thunderbird's catalogue, read
+  // again now, each once, within the category limit of the event's calendar. A limit or a
+  // failure is shown with a native warning; the event is created in any case.
+  function applyCategories(event, data, calendar, window, context) {
+    if (!Array.isArray(data.categories) || !data.categories.length) return;
+    const warn = key => Services.prompt.alert(window,
+      context.extension.localeData.localizeMessage("calendar_categories_warning_title"),
+      context.extension.localeData.localizeMessage(key));
+    try {
+      const catalogue = new Set(cal.category.fromPrefs());
+      const categories = [...new Set(data.categories.filter(value =>
+        typeof value === "string" && catalogue.has(value)))];
+      const ignored = data.categories.length - categories.length;
+      if (ignored) console.warn("[ThunderAI Sparks] categories ignored:", ignored);
+      const limit = calendar?.getProperty("capabilities.categories.maxCount");
+      const kept = Number.isInteger(limit) && limit >= 0 ? categories.slice(0, limit) : categories;
+      if (kept.length) event.setCategories(kept);
+      if (kept.length < categories.length) warn("calendar_categories_limited");
+    } catch (e) {
+      console.warn("[ThunderAI Sparks] categories could not be applied");
+      warn("calendar_categories_unavailable");
+    }
+  }
+
   function canCreateEvent(calendar) {
     return !!calendar && calendar.getProperty("capabilities.events.supported") !== false &&
       cal.acl.isCalendarWritable(calendar) && cal.acl.userCanAddItemsToCalendar(calendar);
@@ -65,8 +89,8 @@
 
   // The calendar Thunderbird's event dialog uses when the given one cannot receive a new event:
   // the first eligible one in the calendar list's order, as openEventDialog() picks it
-  // (sortCalendarArray() of the 3-pane window). Deciding it here means the category and
-  // attachment limits are those of the calendar that receives the event.
+  // (sortCalendarArray() of the 3-pane window). Deciding it here means the category
+  // limit is that of the calendar that receives the event.
   function firstEligibleCalendar(window) {
     const eligible = cal.manager.getCalendars().filter(canCreateEvent);
     return (typeof window.sortCalendarArray === "function" ? window.sortCalendarArray(eligible) : eligible)[0];
@@ -76,6 +100,10 @@
     getAPI(context) {
       return {
         CalendarTools: {
+          // The current names of Thunderbird's category catalogue, without changing it.
+          async getCalendarCategories() {
+            return cal.category.fromPrefs();
+          },
           async listWritableCalendars() {
             return cal.manager.getCalendars().filter(canCreateEvent).map(calendar => ({
               id: calendar.id, name: calendar.name, type: calendar.type
@@ -144,6 +172,8 @@
               if (cal_data.description) {
                 event.descriptionText = cal_data.description;
               }
+
+              applyCategories(event, cal_data, curr_calendar, window, context);
 
               // Reminder: absent (or invalid) = Thunderbird's default reminder,
               // -1 = explicitly no reminder, >= 0 = exactly one DISPLAY alarm

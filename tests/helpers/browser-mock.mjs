@@ -159,6 +159,7 @@ export function installBrowserMock(opts = {}) {
         },
         // The experimental API: a stub, the native Thunderbird dialog cannot run here.
         CalendarTools: {
+            async getCalendarCategories() { return clone(opts.categories || []); },
             async listWritableCalendars() {
                 if (opts.calendars instanceof Error) throw opts.calendars;
                 return clone(opts.calendars || []);
