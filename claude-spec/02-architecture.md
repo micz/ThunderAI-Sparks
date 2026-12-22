@@ -48,8 +48,9 @@ hardcoded.
 ### `api/CalendarTools/` — the experimental API
 
 The reason the add-on exists. `schema.json` declares the API surface: the two creation functions,
-`async` and taking a single object parameter, and the `getCalendarCategories()` read method.
-`implementation.js`
+`async` and taking an object parameter, and the `getCalendarCategories()` and
+`listWritableCalendars()` read methods. `openCalendarDialog` also accepts an optional internal
+calendar ID. `implementation.js`
 runs in a **privileged** context and is wrapped in the experiments-framework
 idiom:
 
@@ -178,7 +179,21 @@ with an object message and a string action. `getCapabilities` advertises the eve
 current native category names. A `categories` field that is not an array is dropped before the
 experimental API, and only non-empty strings are kept. `applyCategories()` reads the catalogue
 again when the event is built, keeps the exact existing names, each once, and applies the category
-limit of the event's calendar, the selected one as before; a limit or a failure shows a native
+limit of the calendar that receives the event; a limit or a failure shows a native
 warning and the event is still created. Sparks never creates or renames a category, the native
 review dialog is still required, and no item is saved by Sparks. Diagnostics of this step give
 counts, not names.
+
+## Preferred event calendar
+
+ThunderAI owns this setting and sends `preferred_calendar_id` next to
+`calendar_event_data`. The background passes it as a separate API argument, never
+from the AI JSON. `listWritableCalendars` answers ThunderAI's settings page, which holds the
+selector. Native event support, writability and creation ACL are rechecked. An unusable preference falls back to the selected
+calendar when eligible, else the first eligible calendar in the calendar list's order
+(`sortCalendarArray()` of the 3-pane window, as `openEventDialog()` picks it); a native warning
+is shown and the saved ID is kept. No eligible calendar means an error and no
+dialog. With no preference the selected calendar is used; when it is ineligible, Sparks
+picks the same calendar the dialog would retarget to, silently, so the category limit is that of the
+calendar that receives the event.
+Tasks are unaffected.

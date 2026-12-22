@@ -13,7 +13,7 @@ export function calendar(id = 'selected', properties = {}) {
 }
 
 export function loadCalendarAPI(options = {}) {
-    const calls = { events: [], dialogs: [], warnings: [], logs: [] };
+    const calls = { events: [], dialogs: [], warnings: [], logs: [], selected: 0, manager: 0, writable: [], acl: [] };
     const selected = options.selected === undefined ? calendar() : options.selected;
     class Item {
         constructor() { this.properties = {}; this.attendees = []; this.categoryCalls = []; this.alarms = []; calls.events.push(this); }
@@ -32,11 +32,21 @@ export function loadCalendarAPI(options = {}) {
         CalAlarm: class {},
     };
     const window = {
-        getSelectedCalendar() { return selected; },
+        getSelectedCalendar() { calls.selected++; return selected; },
         createEventWithDialog(...args) { calls.dialogs.push(args); },
+        // calendar-ui-utils.js, in the 3-pane window: the calendar list's order.
+        ...(options.sortCalendarArray ? { sortCalendarArray: options.sortCalendarArray } : {}),
     };
     const cal = {
         category: { fromPrefs() { return options.categories || []; } },
+        manager: { getCalendars() { calls.manager++; return options.calendars || [selected].filter(Boolean); } },
+        acl: {
+            isCalendarWritable(c) {
+                calls.writable.push(c.id);
+                return !c.getProperty('disabled') && !c.getProperty('readOnly') && !c.getProperty('offlineUnavailable');
+            },
+            userCanAddItemsToCalendar(c) { calls.acl.push(c.id); return c.getProperty('aclDenied') !== true; },
+        },
         createDateTime(value) { return { value }; },
         createDuration() { return { normalize() {} }; },
         timezoneService: { getTimezone(value) { return { tzid: value }; } },

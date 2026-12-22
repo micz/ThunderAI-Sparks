@@ -58,6 +58,12 @@
                   "optional": true
                 }
               }
+            },
+            {
+              "name": "preferred_calendar_id",
+              "type": "string",
+              "optional": true,
+              "description": "User-configured calendar ID, never taken from AI event data"
             }
           ]
         },
@@ -112,6 +118,13 @@
           "type": "function",
           "async": true,
           "description": "Returns the current native category names without changing the catalogue",
+          "parameters": []
+        },
+        {
+          "name": "listWritableCalendars",
+          "type": "function",
+          "async": true,
+          "description": "Lists currently available calendars allowing event creation",
           "parameters": []
         }
       ]
